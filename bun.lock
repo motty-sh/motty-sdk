@@ -81,6 +81,19 @@
         "zod": "^4.0.0",
       },
     },
+    "examples/privacy": {
+      "name": "@acme/privacy",
+      "version": "1.0.0",
+      "dependencies": {
+        "@mottyjs/adapters": "workspace:*",
+        "@mottyjs/core": "workspace:*",
+        "@mottyjs/decision": "workspace:*",
+        "@mottyjs/serve": "workspace:*",
+        "@mottyjs/settings": "workspace:*",
+        "@mottyjs/test": "workspace:*",
+        "zod": "^4.0.0",
+      },
+    },
     "packages/adapters": {
       "name": "@mottyjs/adapters",
       "version": "0.4.1",
@@ -179,6 +192,8 @@
     "@acme/desk": ["@acme/desk@workspace:examples/desk"],
 
     "@acme/fleet": ["@acme/fleet@workspace:examples/fleet"],
+
+    "@acme/privacy": ["@acme/privacy@workspace:examples/privacy"],
 
     "@ag-ui/core": ["@ag-ui/core@1.0.0", "", { "peerDependencies": { "zod": "^3.25.18 || ^4.0.0" }, "optionalPeers": ["zod"] }, "sha512-yCRhsQvb4+lmGMrDsi4TOJxqKpm/kb3H64wwL+Z90jNVrkhy17RErfzsNgybfbjNKLM0nenEDYDVJsZHJJSigQ=="],
 
