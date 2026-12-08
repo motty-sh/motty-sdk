@@ -192,6 +192,7 @@ describe("the motty from its bundle, behind a host with its own SDK copy", () =>
       storage,
       auth: bearer({ secret: "s3cret", id: "ada" }),
       report: reported.resolve,
+      address: "acme/coder",
     }));
 
     const reply = await served.fetch(
@@ -233,6 +234,7 @@ describe("the motty from its bundle, behind a host with its own SDK copy", () =>
       ],
       auth: bearer({ secret: "s3cret", id: "ada" }),
       report: reported.resolve,
+      address: "acme/coder",
     }));
 
     const reply = await served.fetch(

@@ -65,6 +65,7 @@ describe.each([
       storage: memory(),
       auth: bearer({ secret: "s3cret", id: "browser" }),
       report: (record) => void records.push(record),
+      address: "acme/coder",
     }));
     // The page and the API share an origin, as they would behind one proxy
     server = Bun.serve({
