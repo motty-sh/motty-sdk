@@ -321,12 +321,16 @@ export function contractOf(motty: AnyMotty): Contract {
     // Entered once here and not in the stream: a generator's body runs in the
     // async context of whoever reads it, where the request would not be found.
     run: (request, host) =>
-      enter(host, () => {
-        const state = current();
-        const out = delivery(state);
-        drive(lifecycle, request, state, out);
-        return out.stream;
-      }),
+      enter(
+        host,
+        () => {
+          const state = current();
+          const out = delivery(state);
+          drive(lifecycle, request, state, out);
+          return out.stream;
+        },
+        { model: request.model, name: description.name },
+      ),
   };
   contracts.set(root, made);
   return made;

@@ -84,7 +84,7 @@ export async function run(
   });
   const admitted = await admit({
     request: {
-      model: request.model ?? contract.description.name,
+      model: request.model ?? options.address ?? contract.description.name,
       messages: request.messages ?? [{ role: 'user', text: request.text }],
       tools: request.tools ?? [],
       options: request.options ?? {},

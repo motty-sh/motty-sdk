@@ -110,6 +110,17 @@ export function bound(
   return given;
 }
 
+/**
+ * Gives an address back once it is checked as a string that is not empty, and
+ * throws on any other.
+ */
+export function addressOf(given: string | undefined): string | undefined {
+  if (given !== undefined && (typeof given !== 'string' || given === '')) {
+    throw new Error('address must be a string that is not empty');
+  }
+  return given;
+}
+
 /** What a host hands a motty for one request. */
 export type Host = {
   models: ModelCall;
@@ -119,6 +130,11 @@ export type Host = {
   caller?: Caller;
   settings?: { [group: string]: Json };
   limits?: Limits;
+  /**
+   * The name callers reach the motty by, such as `acme/fleet`. Without it the
+   * motty's own name.
+   */
+  address?: string;
   /** Called once, when the request is over. Nothing is collected without it. */
   record?: (record: RequestRecord) => void;
 };

@@ -49,6 +49,7 @@ Each layer imports only from the layers above it in this table.
 | Request | `retry` | `retry`, its waits between tries | Provider knowledge |
 | Request | `timeout` | `timeout`, the limit on a first chunk and on a silence between chunks | Provider knowledge |
 | Request | `think` | Offering progress to the edge | Writing the stream |
+| Request | `addressed` | Whether a request named the motty, and its variant | Which model answers |
 | Chain | `builder` | The chain's types, what they refuse, and the message for each refusal | Building |
 | Chain | `assemble` | Flattening a chain once, deduplication, the description | Per-request work |
 | Chain | `route` | The table, `reroute`, `path`, the entry boundary, the loop check | Hooks |

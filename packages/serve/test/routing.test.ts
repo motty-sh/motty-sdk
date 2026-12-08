@@ -129,6 +129,21 @@ test('one model is read by its name, and no other name is known', async () => {
   });
 });
 
+test('a motty given an address is listed and read by it, and not by its own name', async () => {
+  const served = serve(coder, () => ({ address: 'acme/coder' }));
+
+  const listed = await served.fetch(new Request('http://motty.test/v1/models'));
+  expect(await listed.json()).toMatchObject({ data: [{ id: 'acme/coder' }] });
+  const found = await served.fetch(
+    new Request('http://motty.test/v1/models/acme/coder'),
+  );
+  expect(found.status).toBe(200);
+  const named = await served.fetch(
+    new Request('http://motty.test/v1/models/coder'),
+  );
+  expect(named.status).toBe(404);
+});
+
 test.each([
   ['POST', '/v1/images/generations', 'Images are not served'],
   [

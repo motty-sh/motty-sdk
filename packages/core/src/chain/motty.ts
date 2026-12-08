@@ -228,8 +228,8 @@ function build<Context, Paths extends string[]>(
 
 /**
  * Starts a chain of hooks that a host serves as a model. The `name` is the
- * model name clients list and goes ahead of stored keys unless the host sets
- * `namespace`. Name and `seed`, which must be plain JSON, identify a part, so
+ * model name clients list unless the host sets `address`, and goes ahead of
+ * stored keys unless the host sets `namespace`. Name and `seed`, which must be plain JSON, identify a part, so
  * two parts that share both run as one.
  *
  * @example
