@@ -55,6 +55,11 @@ Each example in this repository is one model name to its caller:
 - **Rules on the answer as it streams.** [`examples/desk`](examples/desk) removes card numbers
   from the text while it streams, even a number split between two chunks. It puts one policy at
   the head of every prompt, so every customer shares one cached prefix.
+- **Private data a frontier model never reads.** [`examples/privacy`](examples/privacy) hides
+  names, emails, card numbers and keys behind placeholders. Patterns find them in all the text, a
+  decision model flags the parts that hold more, and a small open-weights model names the values
+  in those parts only. A frontier model answers the cleaned request, and the real values go back
+  into the answer as it streams, tool arguments included.
 - **The cheapest model that can do the job.** [`examples/coder`](examples/coder) turns away an
   off-topic first message with a decision model, summarises a thread that has grown long, and
   picks a tier of models for each request.
