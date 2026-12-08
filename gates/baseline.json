@@ -1,10 +1,10 @@
 {
   "size": {
-    "core": 39261,
-    "coder": 259512
+    "core": 39532,
+    "coder": 260577
   },
   "typeCost": {
-    "instantiations": 26435,
-    "types": 13239
+    "instantiations": 26744,
+    "types": 13391
   }
 }

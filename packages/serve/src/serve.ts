@@ -110,11 +110,11 @@ export function mount<
   edge: Edge = {},
 ) {
   const { run, description } = motty[mark];
-  const { name } = description;
   let started: Date | undefined;
   let held = heldAtStart();
   const { begin, landed, stopAll } = flights();
   const given = options(environment());
+  const name = given.address ?? description.name;
   // Made first: it refuses a limit that is no number, the body's among them,
   // and a motty of a contract whose chain could not be read.
   const admit = hosting<Served>(motty, {

@@ -22,6 +22,7 @@ test('the author entry exports exactly the held values', () => {
     'Unsupported',
     'UpstreamFailed',
     'UpstreamRefused',
+    'addressed',
     'answer',
     'fallback',
     'model',
@@ -52,6 +53,7 @@ test('the author entry exports exactly the held types', async () => {
       .filter((name) => name !== '')
       .sort(),
   ).toEqual([
+    'Addressed',
     'Answer',
     'Cache',
     'Calls',

@@ -1,4 +1,4 @@
-import { said, think, type ChatRequest } from "@mottyjs/core";
+import { addressed, said, think, type ChatRequest } from "@mottyjs/core";
 import { choice } from "@mottyjs/decision";
 import { store } from "@mottyjs/store";
 import { jev } from "../../models";
@@ -50,8 +50,9 @@ function obviousTier(
   request: ChatRequest,
   { quickQuestionChars }: TierSettings,
 ): Tier | undefined {
-  if (request.model.endsWith(":fast")) return "quick";
-  if (request.model.endsWith(":max")) return "deep";
+  const asked = addressed();
+  if (asked.self && asked.variant === "fast") return "quick";
+  if (asked.self && asked.variant === "max") return "deep";
   if (request.tools.length === 0 && questionOf(request).length < quickQuestionChars) return "quick";
   return undefined;
 }

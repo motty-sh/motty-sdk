@@ -24,7 +24,7 @@ describe("tiers", () => {
     expect(await answer.text()).toBe("quick reply");
   });
 
-  test("a :max model name goes to the deep tier", async () => {
+  test("the :max variant goes to the deep tier", async () => {
     const models = fake(
       on(sonnet, "plan"),
       on(opus, "deep reply"),
@@ -33,7 +33,7 @@ describe("tiers", () => {
     const { route, answer } = await run(
       tiers,
       { model: "acme/coder:max", text: "What does git stash do?" },
-      { models: [models] },
+      { models: [models], address: "acme/coder" },
     );
 
     expect(route).toBe("deep");
@@ -65,7 +65,7 @@ describe("tiers", () => {
     await run(
       tiers,
       { model: "acme/coder:max", text: "What does git stash do?" },
-      { models: [models] },
+      { models: [models], address: "acme/coder" },
     );
 
     const [prompt] = models.sent(opus);
@@ -100,7 +100,7 @@ describe("tiers", () => {
     const { route, answer } = await run(
       tiers,
       { model: "acme/coder:max", text: "Why does this deadlock?" },
-      { models: [models] },
+      { models: [models], address: "acme/coder" },
     );
 
     expect(route).toBe("standard");
@@ -116,7 +116,7 @@ describe("tiers", () => {
     const { thoughts } = await run(
       tiers,
       { model: "acme/coder:max", text: "Why does this deadlock?" },
-      { models: [models] },
+      { models: [models], address: "acme/coder" },
     );
 
     expect(thoughts).toEqual(["Answering with the deep tier", "1. Find the lock order"]);
@@ -132,7 +132,7 @@ describe("tiers", () => {
     const { answer, thoughts } = await run(
       tiers,
       { model: "acme/coder:max", text: "Why does this deadlock?" },
-      { models: [models] },
+      { models: [models], address: "acme/coder" },
     );
 
     expect(thoughts).toEqual(["Answering with the deep tier"]);
@@ -149,7 +149,7 @@ describe("tiers", () => {
     await run(
       tiers,
       { model: "acme/coder:max", text: "Why does this deadlock?", headers },
-      { models: [models], storage },
+      { models: [models], address: "acme/coder", storage },
     );
 
     const { route } = await run(
@@ -357,7 +357,7 @@ describe("prompt and answer", () => {
     const { answer } = await run(
       coder,
       { model: "acme/coder:max", text: "Why does this deadlock?" },
-      { models: [models] },
+      { models: [models], address: "acme/coder" },
     );
 
     const chunks = await Array.fromAsync(answer.chunks());

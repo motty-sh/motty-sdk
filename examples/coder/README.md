@@ -58,9 +58,9 @@ none of them applies, and a conversation never moves to a weaker tier than it al
 ```mermaid
 flowchart TD
   start([chat]) --> previous["derive: previous tier of this conversation<br/>store key: tier: + the x-conversation-id header's value"]
-  previous --> fast{"model name ends with :fast?"}
+  previous --> fast{"asked with the :fast variant?"}
   fast -- yes --> pickedQuick[picked: quick]
-  fast -- no --> max{"model name ends with :max?"}
+  fast -- no --> max{"asked with the :max variant?"}
   max -- yes --> pickedDeep[picked: deep]
   max -- no --> short{"no tools and question<br/>under 400 chars?"}
   short -- yes --> pickedQuick

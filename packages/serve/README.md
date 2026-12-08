@@ -108,7 +108,9 @@ export default mount(coder, options);
 A host that has already authenticated and numbered a request states both in the third argument,
 `fetch(request, undefined, { id, caller, waitUntil })`, and the auth adapter is not asked. The
 `namespace` option prefixes every stored key in place of the motty's name, so two motties of one
-name sharing a storage keep apart when each is given its own namespace. `report` may return a
+name sharing a storage keep apart when each is given its own namespace. The `address` option is
+the name callers reach the motty by, such as `acme/fleet`, in place of its own name: the model list
+shows it, and `addressed()` reads a request's model against it. `report` may return a
 promise, and the record is waited for until it settles.
 
 A caller of the Responses API through the AI SDK sets `providerOptions.openai.store` to `false`,

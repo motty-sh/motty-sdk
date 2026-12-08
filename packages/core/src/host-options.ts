@@ -1,5 +1,6 @@
 import type { Motty } from './chain/builder.ts';
 import {
+  addressOf,
   bound,
   type Caller,
   type DecisionCall,
@@ -133,6 +134,12 @@ export type HostOptions<Settings = AnyOverrides> = {
    * of one name sharing a storage keep apart.
    */
   namespace?: string;
+  /**
+   * The name callers reach the motty by in place of its own, such as
+   * `acme/fleet`. It is listed as the motty's model, and `addressed` tells a
+   * request that names it, with a variant after a colon or none.
+   */
+  address?: string;
   /**
    * Is given the record of every request. A promise it returns is waited for,
    * and anything else is no work at all.
@@ -453,6 +460,7 @@ export function hosting(motty: Marked, options: HostOptions) {
     );
   }
   const { auth, models = [], price } = options;
+  const address = addressOf(options.address);
   const fixed = adapted(typeof models === 'function' ? [] : models);
   // A name may hold a colon: escaped, the first colon of a key ends the name.
   const prefix = `${(options.namespace ?? description.name).replace(/[%:]/g, encodeURIComponent)}:`;
@@ -630,6 +638,7 @@ export function hosting(motty: Marked, options: HostOptions) {
           ? {}
           : { caller: Object.freeze({ ...caller }) }),
         ...(options.settings === undefined ? {} : { settings }),
+        ...(address === undefined ? {} : { address }),
       },
       stop: (reason) => begun().end(reason),
     };

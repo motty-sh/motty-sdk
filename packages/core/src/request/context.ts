@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import {
+  addressOf,
   bound,
   type Host,
   type Limits,
@@ -29,12 +30,17 @@ export type Calls = {
   readonly total: Readonly<Usage>;
 };
 
+// The model a request named, and the name the motty is reached by: the host's
+// address, or else the root's own name.
+type Addressing = { readonly model: string; readonly address: string };
+
 type State = {
   host: Host;
   signal: AbortSignal;
   calls: Calls;
   limits: Readonly<Limits>;
   record: Host['record'];
+  addressing?: Addressing;
 };
 
 export type RequestState = Readonly<State>;
@@ -102,10 +108,15 @@ function checked(host: Host): State['limits'] {
   if (!(host.signal instanceof AbortSignal)) {
     throw new Error('The host must supply signal, an AbortSignal');
   }
+  addressOf(host.address);
   return limited(host.limits);
 }
 
-export function enter<Result>(host: Host, run: () => Result): Result {
+export function enter<Result>(
+  host: Host,
+  run: () => Result,
+  named?: { readonly model: string; readonly name: string },
+): Result {
   let limits = unlimited;
   let mistake: Running['mistake'];
   try {
@@ -113,6 +124,7 @@ export function enter<Result>(host: Host, run: () => Result): Result {
   } catch (thrown) {
     mistake = { thrown };
   }
+  const address = mistake === undefined ? host.address : undefined;
   const phase = ownSignal(mistake === undefined ? host.signal : undefined);
   const live: Running = {
     state: {
@@ -128,6 +140,14 @@ export function enter<Result>(host: Host, run: () => Result): Result {
       }),
       limits,
       record: typeof host?.record === 'function' ? host.record : undefined,
+      ...(named === undefined
+        ? {}
+        : {
+            addressing: Object.freeze({
+              model: named.model,
+              address: address ?? named.name,
+            }),
+          }),
     },
     phase,
     mistake,

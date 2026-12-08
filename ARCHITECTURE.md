@@ -742,6 +742,16 @@ core stays what every motty uses, and a plugin is proven possible by being writt
   refusing a colon in a name at load, which forbids every part a character for the sake of the
   root's storage and breaks motties that load today. Rejected: the name's length ahead of it, or
   the whole name encoded, which changes every key already stored and which no person reads.
+- **A host tells the motty the address callers reach it by, apart from the namespace.** On the Hub
+  that is `acme/fleet`, and with no `address` it is the motty's own name. `addressed()` says whether
+  a request's model is that address, with a variant after a colon or none, or another model as the
+  caller wrote it, and `request.model` stays as sent. A variant is lower case letters and digits
+  with single hyphens between them, a letter first.
+  Cause: each motty compared the model to its own name, so on the Hub `acme/fleet` read as another
+  model. Rejected: removing the handle before the motty sees it, which changes what the caller
+  sent, and the namespace as the address, which is only a storage prefix. The field is optional, so
+  the contract version stays: an older bundle ignores it, and a newer one under a host that gives
+  none falls back to its name.
 - **Anything past key-value is the author's code,** a package the SDK neither wraps nor forbids.
 - **A decision model returns calibrated probabilities, not text,** in under half a second:
   TypeSafe's Jev, the open Laya.
@@ -829,7 +839,8 @@ test("an off-topic opening gets a canned reply and no route", async () => {
   core's copy.
 - **Host options are optional, each with a test default:** no models, everyone admitted as
   `tester` unless an `auth` adapter is passed, no limits, in-memory storage per run unless a
-  `memory()` is passed. With an `auth` adapter the credential is read from `authorization`.
+  `memory()` is passed. With an `auth` adapter the credential is read from `authorization`. A
+  request with no model names the motty, by its `address` when one is passed.
 - **`memory()` refuses what `redis` refuses.** A time to live that is not a positive, whole
   number of milliseconds is rejected by both with the same message. Cause: the test store read
   zero as already gone and infinity as forever, so a motty passed its tests and failed on a real
