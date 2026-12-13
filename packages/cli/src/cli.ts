@@ -42,10 +42,13 @@ Run motty <command> --help for more.`,
 
 Writes a starter motty into folder, by default this one, which must be new or
 empty. The motty is named after the folder.`,
-  build: `Usage: motty build [entry]
+  build: `Usage: motty build [entry] [--api origin]
 
 Bundles entry, by default src/motty.ts, into dist/motty.js as the Hub takes it.
-The default export of entry must be a motty.`,
+The default export of entry must be a motty, and the Hub must serve every model
+it declares. See https://motty.sh/models
+
+  --api origin    The Hub's API, by default ${origins.api.variable} or ${origins.api.fallback}`,
   deploy: `Usage: motty deploy [name] [--no-build] [--api origin]
 
 Builds dist/motty.js and deploys it to the Hub as name, by default the package
@@ -86,11 +89,17 @@ async function main([command, ...args]: string[]): Promise<void> {
     case 'build': {
       const { values, positionals } = parseArgs({
         args,
-        options: { help: { type: 'boolean', short: 'h' } },
+        options: {
+          help: { type: 'boolean', short: 'h' },
+          api: { type: 'string' },
+        },
         allowPositionals: true,
       });
       if (values.help) return console.log(usage.build);
-      return build(atMostOne(positionals, 'build') ?? 'src/motty.ts');
+      return build(
+        atMostOne(positionals, 'build') ?? 'src/motty.ts',
+        origin('api', values.api),
+      );
     }
     case 'deploy': {
       const { values, positionals } = parseArgs({
@@ -116,9 +125,10 @@ async function main([command, ...args]: string[]): Promise<void> {
           'Run bun motty login, or set MOTTY_DEPLOY_TOKEN for CI.',
         );
       }
-      if (values.build) await build('src/motty.ts');
+      const api = origin('api', values.api);
+      if (values.build) await build('src/motty.ts', api);
       try {
-        return await deploy({ name, token, origin: origin('api', values.api) });
+        return await deploy({ name, token, origin: api });
       } catch (error) {
         if (
           saved !== undefined &&

@@ -1,12 +1,10 @@
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { checkServed, declaredBy, mark } from './models.ts';
 
 export const bundle = 'dist/motty.js';
 
 const hubLimit = 5 * 1024 * 1024;
-
-// The core's mark is a registry symbol, so any copy of the SDK sets this one.
-const mark = Symbol.for('@mottyjs/core');
 
 function isMotty(value: unknown): boolean {
   return (
@@ -22,8 +20,8 @@ const size = (bytes: number) =>
     : `${(bytes / 1024 / 1024).toFixed(1)} MiB`;
 
 // As the Hub's docs build it: no source condition, which only the SDK's own
-// workspace knows.
-export async function build(entry: string): Promise<void> {
+// workspace knows. The Hub at `api` must serve every model the motty declares.
+export async function build(entry: string, api: string): Promise<void> {
   const built = await Bun.build({
     entrypoints: [entry],
     target: 'node',
@@ -47,10 +45,17 @@ export async function build(entry: string): Promise<void> {
       `${entry} has no default export that is a motty. Export one with export default motty({ name }).`,
     );
   }
+  const models = declaredBy(loaded.default);
   console.log(`Built ${bundle}, ${size(output.size)}`);
+  console.log(
+    models.length === 0
+      ? 'It declares no models'
+      : `It declares ${models.join(', ')}`,
+  );
   if (output.size > hubLimit) {
     console.warn(
       `${bundle} is over the ${size(hubLimit)} the Hub takes, so a deploy will be refused.`,
     );
   }
+  await checkServed(models, api);
 }

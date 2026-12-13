@@ -32,6 +32,8 @@ export function starter(name: string, version: string) {
 
     'src/motty.ts': `import { model, motty, retry } from "@mottyjs/core";
 
+// Made at the top level, so the motty declares them. On the Hub a motty calls only the models
+// at https://motty.sh/models
 export const luna = model("openai/gpt-6-luna");
 export const sol = model("openai/gpt-6.1-sol");
 
@@ -122,8 +124,10 @@ bun run deploy
 set \`MOTTY_DEPLOY_TOKEN\` to a token from https://motty.sh/deploy-tokens instead.
 
 The first deploy makes a draft. Write its listing, set a markup and list it at
-https://motty.sh/my-motties. On the Hub a motty calls only the base models the Hub serves and
-nothing else outside, and a request runs at most 10 minutes and 50 model calls.
+https://motty.sh/my-motties. On the Hub a motty calls only the base models listed at
+https://motty.sh/models and nothing else outside, and a request runs at most 10 minutes and 50
+model calls. A model is declared by making it at the top level of \`src/motty.ts\`, and
+\`motty build\` fails on a declared model the Hub does not serve.
 `,
   };
 }

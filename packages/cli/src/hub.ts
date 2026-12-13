@@ -43,7 +43,7 @@ export async function ask<T>(
   init: {
     method: string;
     headers: { [name: string]: string };
-    body: string | Uint8Array;
+    body?: string | Uint8Array;
   },
   read: (body: unknown) => T | undefined,
 ): Promise<T> {
