@@ -10,6 +10,9 @@ import { hosted } from '../../src/request/context.ts';
 import { model } from '../../src/request/model.ts';
 import { stubHost } from '../stub-host.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of ['acme/small', 'acme/slow']) model(name);
+
 function ask(): ChatRequest {
   return {
     id: 'req_1',

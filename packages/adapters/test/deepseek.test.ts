@@ -4,6 +4,9 @@ import { adapted, type Report } from '@mottyjs/core/host';
 import { mount } from '@mottyjs/serve';
 import { deepseek } from '../src/deepseek.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of ['deepseek/deepseek-flash']) model(name);
+
 test('a call goes to Chat Completions under the address, with the limit named as this API names it, and its reasoning is read', async () => {
   const seen: { path: string; key: string | null; body: unknown }[] = [];
   using upstream = Bun.serve({

@@ -7,7 +7,12 @@ function relay(): Marked {
   return {
     [mark]: {
       version,
-      description: { sdk: '0.0.0', name: 'relay', plugins: ['tenant'] },
+      description: {
+        sdk: '0.0.0',
+        name: 'relay',
+        plugins: ['tenant'],
+        models: [],
+      },
       run: (request, host) =>
         host.models(
           request.model,

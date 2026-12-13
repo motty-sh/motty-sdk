@@ -38,6 +38,8 @@ flowchart TD
 - An agent started under the motty's own name asked for no model, so the lead model of its family
   answers. That is `gpt-6.1-sol` for Codex and `claude-opus-5-5` for Claude Code. On the Hub the
   motty's name is its address, such as `acme/fleet`, and means the same.
+- An agent may name only a model the motty makes at load, since a call to any other fails. Those
+  are the lead and small models of each family and the others listed beside them.
 - A subagent past the budget is not cut off. The small model writes its report from what the
   subagent has read, so the lead still gets an answer and can finish. The lead is never stopped.
 - The closing request keeps the tools the subagent declared and forbids their use. Anthropic

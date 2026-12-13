@@ -19,6 +19,19 @@ import { retry } from '../../src/request/retry.ts';
 import { fallback } from '../../src/request/switching.ts';
 import { stubHost } from '../stub-host.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of [
+  'acme/small',
+  'acme/busy',
+  'acme/limited',
+  'acme/final',
+  'acme/passing',
+  'acme/breaking',
+  'acme/left',
+  'acme/capped',
+])
+  model(name);
+
 afterEach(() => {
   jest.useRealTimers();
 });

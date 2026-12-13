@@ -12,10 +12,9 @@ const { ANTHROPIC_KEY: anthropicKey, OPENAI_KEY: openaiKey } = Bun.env;
 // What a caller of Chat Completions gets who asks one model for one effort.
 async function asked(adapter: ModelAdapter, name: string, effort: string) {
   const reports: Report[] = [];
+  const named = model(name);
   const served = mount(
-    motty({ name: 'relay' }).handle(({ prompt }) =>
-      model(name).complete(prompt),
-    ),
+    motty({ name: 'relay' }).handle(({ prompt }) => named.complete(prompt)),
     () => ({ models: [adapter], report: (report) => reports.push(report) }),
   );
   const reply = await served.fetch(

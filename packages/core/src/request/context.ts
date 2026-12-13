@@ -12,6 +12,7 @@ import {
   LimitReached,
   stopReason,
   toFacts,
+  UndeclaredModel,
 } from '../data/errors.ts';
 import { counts, type Usage, usageOf } from '../data/event.ts';
 import { type Closed, isObject } from '../data/message.ts';
@@ -70,6 +71,10 @@ const none: Running['made'] = Object.freeze([]);
 const nothing: Running['total'] = Object.freeze({});
 
 const requests = new AsyncLocalStorage<Running>();
+
+// Held by this copy of the core and no global: a bundle carries its own copy,
+// and whoever imports it reads that copy's declarations through its contract.
+const declared = new Set<string>();
 
 function request(): Running {
   const found = requests.getStore();
@@ -165,6 +170,18 @@ export function current(): RequestState {
 
 export function running(): RequestState | undefined {
   return requests.getStore()?.state;
+}
+
+/**
+ * Declares a model the motty calls, when made while its module loads. One made
+ * inside a request is not declared, and a call to it fails.
+ */
+export function declare(name: string): void {
+  if (running() === undefined) declared.add(name);
+}
+
+export function declaredModels(): readonly string[] {
+  return Object.freeze([...declared].sort());
 }
 
 export function admitted(): void {
@@ -285,6 +302,11 @@ export function openCall(name: string, under?: AbortSignal): OpenCall {
   const { limits } = live.state;
   const signal = under ?? live.state.signal;
   if (signal.aborted) throw stopReason(signal.reason);
+  if (!declared.has(name)) {
+    throw new UndeclaredModel(
+      `The motty does not declare the model ${name}. Make it at the top level of the module, so it is declared as the motty loads`,
+    );
+  }
   // Calls still in flight count too, or concurrent calls would pass the limit.
   if (limits.calls !== undefined && live.begun >= limits.calls) {
     throw new LimitReached(

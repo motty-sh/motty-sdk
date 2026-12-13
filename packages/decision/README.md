@@ -32,6 +32,10 @@ export async function isOnTopic(opening: string, onTopicProbability: number): Pr
 }
 ```
 
+Made at the top level of the module, as here, a decision model is declared. A call to one the
+motty does not declare fails with `UndeclaredModel`, so one a request picks by name must be made
+at the top level too.
+
 The SDK as a whole is described in the
 [root README](https://github.com/motty-sh/motty-sdk#readme), and the reasons behind its design in
 [ARCHITECTURE.md](https://github.com/motty-sh/motty-sdk/blob/main/ARCHITECTURE.md).

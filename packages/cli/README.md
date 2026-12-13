@@ -15,9 +15,11 @@ bun run deploy
   it: a motty that routes between a quick and a stronger model, a serve file for running it with
   your own OpenAI key, a test, and the SDK packages at this version.
 - **`motty build [entry]`** bundles `src/motty.ts`, or the entry given, into `dist/motty.js`, as
-  the Hub takes it. It fails if the default export is not a motty, and warns when the bundle is
-  over the 5 MiB the Hub takes.
-- **`motty deploy [name]`** builds, then uploads `dist/motty.js` as `name`, by default the package
+  the Hub takes it. It prints the models the motty declares and checks each against the Hub's
+  list at [motty.sh/models](https://motty.sh/models). It fails if the default export is not a
+  motty, if a declared model is not on that list, or if the Hub cannot be reached, and warns when
+  the bundle is over the 5 MiB the Hub takes. A motty that declares no models is not checked.
+- **`motty deploy [name]`** builds against the same Hub, then uploads `dist/motty.js` as `name`, by default the package
   name without its scope. `--no-build` uploads the bundle as it is.
 - **`motty login`** signs you in in the browser and saves a deploy token for this machine in
   `~/.config/motty/credentials.json`, or under `XDG_CONFIG_HOME`, readable by you alone.

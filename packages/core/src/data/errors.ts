@@ -200,6 +200,14 @@ export class InvalidOutput extends MottyError.define('invalidOutput', 502) {}
  * and `retry` never tries again.
  */
 export class LimitReached extends MottyError.define('limitReached', 400) {}
+/**
+ * A call named a model the motty did not make while its module loaded, so the
+ * motty does not declare it. Status 500, and `retry` never tries again.
+ */
+export class UndeclaredModel extends MottyError.define(
+  'undeclaredModel',
+  500,
+) {}
 /** A reroute named an entry that already ran for this request. Status 500. */
 export class RouteLoop extends MottyError.define('routeLoop', 500) {}
 /**
@@ -227,6 +235,7 @@ const known = {
   unauthenticated: Unauthenticated,
   invalidOutput: InvalidOutput,
   limitReached: LimitReached,
+  undeclaredModel: UndeclaredModel,
   routeLoop: RouteLoop,
   unknownRoute: UnknownRoute,
 } satisfies Record<string, Raised>;

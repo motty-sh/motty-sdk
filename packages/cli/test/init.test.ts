@@ -2,9 +2,19 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { $, Glob } from 'bun';
-import { cleanUp, folder, motty, starter } from './project.ts';
+import { baseModels, cleanUp, folder, motty, starter } from './project.ts';
 
-afterAll(cleanUp);
+// Stands in for the Hub, which serves the starter's models.
+const hub = Bun.serve({
+  hostname: '127.0.0.1',
+  port: 0,
+  fetch: () => baseModels(['openai/gpt-6-luna', 'openai/gpt-6.1-sol']),
+});
+
+afterAll(async () => {
+  hub.stop(true);
+  await cleanUp();
+});
 
 test('init writes a starter named after its folder, on the SDK packages of its own version', async () => {
   const project = join(await folder(), 'code-review');
@@ -97,7 +107,11 @@ describe('the starter, installed', () => {
       .cwd(project)
       .quiet();
 
-    const built = await $`bun run build`.cwd(project).nothrow().quiet();
+    const built = await $`bun run build`
+      .cwd(project)
+      .env({ ...Bun.env, MOTTY_API_ORIGIN: hub.url.origin })
+      .nothrow()
+      .quiet();
 
     expect([built.exitCode, built.stderr.toString()]).toEqual([
       0,

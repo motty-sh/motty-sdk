@@ -4,6 +4,10 @@ import type { Report } from '@mottyjs/core/host';
 import { mount } from '@mottyjs/serve';
 import { openai } from '../src/openai.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of ['router/anthropic/claude-haiku-5.5', 'openai/gpt-6-luna'])
+  model(name);
+
 // Real calls that cost money: the file is not a `.test.ts`, so a plain
 // `bun test` does not run it, and without a key nothing in it runs.
 const { OPENAI_KEY: openaiKey, OPENROUTER_KEY: openrouterKey } = Bun.env;

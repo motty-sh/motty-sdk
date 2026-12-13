@@ -12,6 +12,9 @@ import { anthropic } from '../src/anthropic.ts';
 import { chat } from '../src/chat.ts';
 import { openai } from '../src/openai.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of ['anthropic/small']) model(name);
+
 // The auth adapters here go to motties with no auth(), which a mount warns of.
 let stderr: ReturnType<typeof spyOn<Console, 'error'>>;
 
@@ -566,6 +569,7 @@ test.each([
         });
       },
     });
+    const small = model(`${name}/small`);
     const { fetch, close } = mount(
       motty({ name: 'relay' }).handle(({ request, prompt }) => {
         prompt.options = {
@@ -578,7 +582,7 @@ test.each([
             cookie: request.headers.get('cookie'),
           },
         };
-        return model(`${name}/small`).complete(prompt);
+        return small.complete(prompt);
       }),
       () => ({
         models: [
@@ -704,6 +708,7 @@ test.each([
         ),
     });
     const reports: Report[] = [];
+    const small = model(`${name}/small`);
     const { fetch, close } = mount(
       motty({ name: 'relay' }).handle(({ prompt }) => {
         prompt.options = {
@@ -714,7 +719,7 @@ test.each([
             'user-agent': 'claude-cli/2.1.0 (external, cli)',
           },
         };
-        return model(`${name}/small`).complete(prompt);
+        return small.complete(prompt);
       }),
       () => ({
         models: [

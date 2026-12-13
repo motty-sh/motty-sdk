@@ -452,10 +452,11 @@ test('the description names every part used in the tree, first seen first', () =
       })[chain],
   );
 
-  expect(description).toStrictEqual({
+  expect({ ...description }).toStrictEqual({
     sdk,
     name: 'root',
     plugins: ['billing', 'tenant', 'limit', 'nested', 'deep', 'audit'],
+    models: expect.any(Array),
   });
 });
 

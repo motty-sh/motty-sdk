@@ -4,6 +4,18 @@ import type { Report } from '@mottyjs/core/host';
 import { mount } from '@mottyjs/serve';
 import { openai } from '../src/openai.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of [
+  'openai/gpt-6-luna',
+  'openai/no-such-model-xyz',
+  'openai/gpt-5.4-mini',
+  'openai/gpt-5.6-luna',
+  'openai/gpt-4o-mini',
+  'openai/gpt-6.1-sol',
+  'openai/gpt-5-search-api',
+])
+  model(name);
+
 // Real calls that cost money: the file is not a `.test.ts`, so only
 // `bun run test:live` runs it, and without a key nothing in it runs.
 const { OPENAI_KEY: key } = Bun.env;
@@ -1357,10 +1369,9 @@ describe.skipIf(key === undefined || key === '')('against OpenAI', () => {
     '%s, which never samples, answers over the Responses API with every sampling setting left out, and the record says so',
     async (name) => {
       const reports: Report[] = [];
+      const named = model(`openai/${name}`);
       const served = mount(
-        motty({ name: 'relay' }).handle(({ prompt }) =>
-          model(`openai/${name}`).complete(prompt),
-        ),
+        motty({ name: 'relay' }).handle(({ prompt }) => named.complete(prompt)),
         () => ({
           models: [openai({ key })],
           report: (report) => reports.push(report),

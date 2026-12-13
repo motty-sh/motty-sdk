@@ -17,6 +17,16 @@ import { retry } from '../src/request/retry.ts';
 import { fallback, race } from '../src/request/switching.ts';
 import { stubHost } from './stub-host.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of [
+  'acme/small',
+  'typesafe/jev',
+  'acme/missing',
+  'acme/broken',
+  'acme/slow',
+])
+  model(name);
+
 function ask(): ChatRequest {
   return {
     id: 'req_1',

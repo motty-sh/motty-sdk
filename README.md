@@ -105,6 +105,12 @@ export default motty({ name: "coder" })
   });
 ```
 
+A model is named `provider/id`. Making it at the top level of the module declares it, and a call
+to a model the motty does not declare fails. A model a request picks by name must be made at the
+top level too. On the Hub a motty can call only the models listed at
+[motty.sh/models](https://motty.sh/models), and `motty build` checks each declared model against
+that list.
+
 A serve file makes it a server. The provider keys are read from the environment and stay with the
 host. Both `OPENAI_KEY` and `ANTHROPIC_KEY` must be set, since an adapter with no key stops the
 host at start:
@@ -208,7 +214,8 @@ and go as low as a provider's own options on one call, or your own adapter, auth
 - **Earn on every call.** You set a markup over the cost of the base models, and a share of every
   request to your motty is yours. Paying earnings out is not open yet.
 - **No server to run.** You deploy a build, never your source. The Hub runs it, calls the base
-  models with its own keys, counts the tokens and bills the caller.
+  models with its own keys, counts the tokens and bills the caller. The models it serves are at
+  [motty.sh/models](https://motty.sh/models).
 - **Three commands to publish.** `motty init` writes a starter, `motty login` signs you in in the
   browser and `motty deploy` builds and uploads it. CI deploys with a token from
   [motty.sh/deploy-tokens](https://motty.sh/deploy-tokens). The first deploy is a draft, which you

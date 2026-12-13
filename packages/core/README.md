@@ -33,6 +33,11 @@ export default motty({ name: "coder" })
   });
 ```
 
+A model made at the top level of the module is declared, and the motty's description lists it for
+a host to read. A call to a model the motty does not declare fails with `UndeclaredModel` on every
+host, so a model a request picks by name must be made at the top level too. The Hub runs a motty
+only on the models listed at [motty.sh/models](https://motty.sh/models).
+
 A call may state `headers` in its options for the request that answers it. They are sent only
 where the host's connection allows the name, and a header with no value is skipped:
 

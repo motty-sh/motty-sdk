@@ -11,6 +11,16 @@ import {
 import { timeout } from '../../src/request/timeout.ts';
 import { stubHost } from '../stub-host.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of [
+  'acme/small',
+  'acme/steady',
+  'acme/stalling',
+  'acme/slow',
+  'acme/missing',
+])
+  model(name);
+
 afterEach(() => {
   jest.useRealTimers();
 });

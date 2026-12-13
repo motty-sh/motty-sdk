@@ -13,6 +13,20 @@ import { fallback, race } from '../../src/request/switching.ts';
 import { timeout } from '../../src/request/timeout.ts';
 import { stubHost } from '../stub-host.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of [
+  'acme/missing',
+  'acme/second',
+  'acme/third',
+  'acme/first',
+  'acme/small',
+  'acme/slow',
+  'acme/fast',
+  'acme/large',
+  'acme/next',
+])
+  model(name);
+
 afterEach(() => {
   jest.useRealTimers();
 });

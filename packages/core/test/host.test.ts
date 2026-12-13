@@ -8,6 +8,7 @@ test('the host entry exports exactly the held values', () => {
     'buffered',
     'counted',
     'credentials',
+    'declare',
     'disclosed',
     'forwarded',
     'fromFacts',

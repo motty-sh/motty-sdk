@@ -5,6 +5,18 @@ import { mount } from '@mottyjs/serve';
 import { run } from '@mottyjs/test';
 import { openrouter } from '../src/openrouter.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of [
+  'openrouter/deepseek/deepseek-v3.2',
+  'openrouter/moonshotai/kimi-k2.6',
+  'openrouter/z-ai/glm-4.6',
+  'openrouter/qwen/qwen3.7-plus',
+  'openrouter/minimax/minimax-m2.7',
+  'openrouter/openai/gpt-oss-120b',
+  'openrouter/deepseek/deepseek-r1-0528',
+])
+  model(name);
+
 // Real calls that cost money: the file is not a `.test.ts`, so only
 // `bun run test:live` runs it, and without a key nothing in it runs.
 const { OPENROUTER_KEY: key } = Bun.env;

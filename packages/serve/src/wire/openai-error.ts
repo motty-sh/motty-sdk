@@ -24,6 +24,7 @@ const written: { readonly [Code in KnownCode]: string } = {
   unauthenticated: 'invalid_api_key',
   invalidOutput: 'invalid_output',
   limitReached: 'limit_reached',
+  undeclaredModel: 'undeclared_model',
   routeLoop: 'route_loop',
   unknownRoute: 'unknown_route',
 };

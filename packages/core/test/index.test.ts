@@ -17,6 +17,7 @@ test('the author entry exports exactly the held values', () => {
     'RouteLoop',
     'TimedOut',
     'Unauthenticated',
+    'UndeclaredModel',
     'UnknownModel',
     'UnknownRoute',
     'Unsupported',

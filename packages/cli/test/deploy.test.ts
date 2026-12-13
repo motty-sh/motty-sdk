@@ -1,6 +1,13 @@
 import { afterAll, beforeEach, expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { cleanUp, folder, motty, signedIn, starter } from './project.ts';
+import {
+  baseModels,
+  cleanUp,
+  folder,
+  motty,
+  signedIn,
+  starter,
+} from './project.ts';
 
 const token = `md_${'ab'.repeat(24)}`;
 
@@ -12,11 +19,14 @@ const uploads: {
 }[] = [];
 let answer = () => new Response();
 
-// Stands in for the Hub's deploy endpoint.
+// Stands in for the Hub's deploy endpoint and its list of base models.
 const hub = Bun.serve({
   hostname: '127.0.0.1',
   port: 0,
   async fetch(request) {
+    if (new URL(request.url).pathname === '/v1/base-models') {
+      return baseModels(['openai/gpt-6-luna', 'openai/gpt-6.1-sol']);
+    }
     uploads.push({
       method: request.method,
       path: new URL(request.url).pathname,
@@ -247,7 +257,9 @@ test('deploy builds the starter and uploads the bundle it built', async () => {
 
   expect([code, out]).toEqual([
     0,
-    expect.stringMatching(/^Built dist\/motty\.js, .*\nDeployed /),
+    expect.stringMatching(
+      /^Built dist\/motty\.js, .*\nIt declares openai\/gpt-6-luna, openai\/gpt-6\.1-sol\nDeployed /,
+    ),
   ]);
   expect(uploads.map(({ path }) => path)).toEqual(['/v1/deploy/demo']);
   expect(uploads[0]?.body).toEqual(

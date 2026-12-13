@@ -15,6 +15,9 @@ import { answer } from '../../src/request/answer.ts';
 import { model } from '../../src/request/model.ts';
 import { stubHost } from '../stub-host.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of ['acme/standard', 'acme/large']) model(name);
+
 function ask(model = 'motty/coder'): ChatRequest {
   return {
     id: 'req_1',

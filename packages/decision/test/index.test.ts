@@ -17,6 +17,9 @@ import {
 import * as entry from '../src/index.ts';
 import { decision, noul } from '../src/index.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of ['typesafe/jev-latest', 'typesafe/jev']) decision(name);
+
 function ask(): ChatRequest {
   return {
     id: 'req_1',

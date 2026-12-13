@@ -8,6 +8,9 @@ import { mount } from '@mottyjs/serve';
 import { openai } from '../src/openai.ts';
 import { harnessed } from './harness.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of ['openai/gpt-6-luna']) model(name);
+
 // Real calls that cost money: the file is not a `.test.ts`, so only
 // `bun run test:live` runs it, and without a key or the harness on the path
 // nothing in it runs.

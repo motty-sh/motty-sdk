@@ -34,6 +34,11 @@ export async function motty(
   };
 }
 
+// What the Hub answers for its list of base models, here those named.
+export function baseModels(ids: string[]) {
+  return Response.json({ data: ids.map((id) => ({ id, name: id })) });
+}
+
 let compiled: Promise<string> | undefined;
 
 export async function cleanUp() {

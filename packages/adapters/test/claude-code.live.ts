@@ -25,6 +25,7 @@ describe.each([
       'a task that needs two of the harness’s tools is done through a motty',
       async () => {
         const reports: Report[] = [];
+        const named = model(id);
         const served = mount(
           motty({ name: 'relay' }).handle(({ prompt }) => {
             // The harness asks for things only its own family can do, and a
@@ -33,7 +34,7 @@ describe.each([
               const { provider: _provider, ...options } = prompt.options ?? {};
               prompt.options = options;
             }
-            return model(id).complete(prompt);
+            return named.complete(prompt);
           }),
           () => ({
             models: [adapter({ key })],

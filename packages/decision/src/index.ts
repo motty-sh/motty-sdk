@@ -1,5 +1,5 @@
 import { UnknownModel, type Usage } from '@mottyjs/core';
-import { counted, hosted, type Json } from '@mottyjs/core/host';
+import { counted, declare, hosted, type Json } from '@mottyjs/core/host';
 import { assertAnswers, isFields } from './answers.ts';
 import { type State, structured } from './state.ts';
 import type { Answers, DecisionInput, Questions } from './wire.ts';
@@ -29,7 +29,8 @@ export type DecisionModel = {
   /**
    * Asks about a state, which is text or structured data, and gives one answer
    * per question under its id. It needs at least one question, counts toward
-   * `limits.calls`, and fails with `UnknownModel` when the host serves no such
+   * `limits.calls`, fails with `UndeclaredModel` when no decision made at load
+   * declares the name, and with `UnknownModel` when the host serves no such
    * model.
    */
   decide<Asked extends Questions>(
@@ -51,9 +52,10 @@ function usageOf(output: Json): Usage {
 
 /**
  * Names a decision model of the host, as its adapter's prefix, a slash and the
- * provider's own name.
+ * provider's own name. Made at load, it declares the model.
  */
 export function decision(name: string): DecisionModel {
+  declare(name);
   return Object.freeze({
     name,
     decide: async (state, questions) => {

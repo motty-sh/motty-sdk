@@ -19,10 +19,12 @@ declare global {
 
 // A request does what a real one does in turn: storage, an upstream stream,
 // then a record, each a chance to touch what another request opened.
+const echo = model('openai/echo');
+
 const { fetch: served } = mount(
   motty({ name: 'coder' }).handle(async ({ prompt }) => {
     await store.increment('asked', 1);
-    return model('openai/echo').complete(prompt);
+    return echo.complete(prompt);
   }),
   () => ({
     models: [

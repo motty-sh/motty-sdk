@@ -3,6 +3,13 @@ import { model, motty } from '@mottyjs/core';
 import { run } from '@mottyjs/test';
 import { mistral } from '../src/mistral.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of [
+  'mistral/mistral-medium-3-5',
+  'mistral/mistral-small-latest',
+])
+  model(name);
+
 // Real calls that cost money: the file is not a `.test.ts`, so it runs only
 // when named, and without a key nothing in it runs.
 const { MISTRAL_KEY: key } = Bun.env;

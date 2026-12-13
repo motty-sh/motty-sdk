@@ -1,4 +1,5 @@
 import type { Description } from '../contract.ts';
+import { declaredModels } from '../request/context.ts';
 import { version as sdk } from '../version.ts';
 import type { Chain, Step, Target } from './builder.ts';
 
@@ -161,6 +162,10 @@ export function assemble(root: Chain): Assembled {
     sdk,
     name: root.name,
     plugins: [...plugins],
+    // Read when asked: a module may make a model after it made its motty.
+    get models() {
+      return declaredModels();
+    },
   };
   Object.freeze(description.plugins);
   return Object.freeze({

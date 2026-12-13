@@ -16,6 +16,7 @@ export {
   RouteLoop,
   TimedOut,
   Unauthenticated,
+  UndeclaredModel,
   UnknownModel,
   UnknownRoute,
   Unsupported,

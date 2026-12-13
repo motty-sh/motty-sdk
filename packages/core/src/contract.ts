@@ -179,6 +179,8 @@ export type Description = {
   sdk: string;
   name: string;
   plugins: string[];
+  /** The base models the motty declares, by name, unique and sorted. */
+  models: readonly string[];
 };
 
 // What a host may read of the chain a motty was built as: whether it answers,
