@@ -5,6 +5,14 @@ import { mount } from '@mottyjs/serve';
 import { anthropic } from '../src/anthropic.ts';
 import { openrouter } from '../src/openrouter.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of [
+  'openrouter/openai/gpt-6-luna',
+  'openrouter/anthropic/claude-haiku-5.5',
+  'openrouter/deepseek/deepseek-v4-flash',
+])
+  model(name);
+
 // Real calls that cost money: the file is not a `.test.ts`, so only
 // `bun run test:live` runs it, and without a key nothing in it runs.
 const { OPENROUTER_KEY: key } = Bun.env;

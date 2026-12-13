@@ -269,8 +269,9 @@ headers), mutable `prompt` sent upstream, `signal`, derived values, `calls` from
   and reads back what it was sent by the model itself, so a test never repeats the name as text.
   What a combinator returns carries none: it stands for several models. Rejected: an optional name
   on every model, with which a test could script a `fallback` and learn it only when run.
-- **A name is resolved when called,** so it may come from `request.model` or a setting. One the host
-  cannot serve fails that call with `UnknownModel`, and `fallback` moves on. No check at start.
+- **A name is resolved when called,** so a request may pick it from a setting, among the models
+  made at load. A call to a name no model made at load declares fails with `UndeclaredModel`. One
+  the host cannot serve fails that call with `UnknownModel`, and `fallback` moves on.
 - **Combinators return models, so they nest:** `fallback(...models)`, `race(...models)`, which
   cancels the losers, `retry(model, times)`, `timeout(model, ms)`.
 - **`retry` repeats only retryable failures,** honours a retry-after of thirty seconds or less,
@@ -407,7 +408,7 @@ headers), mutable `prompt` sent upstream, `signal`, derived values, `calls` from
   `ContextTooLong`, `Blocked`, `Unsupported`, `Forbidden`, `InvalidRequest`, `UnknownModel`,
   `UpstreamFailed`, and `UpstreamRefused` for an upstream that rejected the host's own key or
   billing. The SDK adds `TimedOut`, `Aborted`, `Unauthenticated`, `InvalidOutput`, `LimitReached`,
-  `RouteLoop`, and `UnknownRoute` for a name cast past the types.
+  `UndeclaredModel`, `RouteLoop`, and `UnknownRoute` for a name cast past the types.
 - **Every upstream's failure is named by one of those kinds, the same whichever provider
   failed.** A motty's `fallback`, `retry` and boundaries are written once against the kinds and
   never read a provider's own code or status. The set is closed: a provider adds none.
@@ -2002,12 +2003,17 @@ export default serve(coder, ({ OPENAI_KEY, ANTHROPIC_KEY, TYPESAFE_KEY, REDIS_UR
 - **The served motty is the default export of the file `main` names.** A named export is a part.
 - **Identity comes from `package.json`:** `@acme/coder` is `acme/coder`. A release changes one file.
 - **No manifest file.** Behind the mark is a description collected at load, never by parsing source.
-  It holds the SDK's version, the root's `name`, and the name of every part used. The version is
-  a constant the bump script writes with every package's version. A host that
-  states no `namespace` uses the root's name as the `store` namespace.
-- **The description does not list models yet.** `model(name)` runs when a file loads and is not
-  tied to a motty, so a list would hold the names of every motty loaded in the process. It could
-  never hold a name worked out during a request. The host sees each name when it is called.
+  It holds the SDK's version, the root's `name`, the name of every part used and the models the
+  motty declares. The version is a constant the bump script writes with every package's version. A
+  host that states no `namespace` uses the root's name as the `store` namespace.
+- **The description lists the models the motty declares.** A name given to `model()` or
+  `decision()` while the module loads is declared, and a call to any other fails with
+  `UndeclaredModel` on every host, the Hub's and a self-host alike. The Hub reads the list from the
+  build and `motty build` checks it against the models the Hub serves. The list is read when asked,
+  so a model made after `motty()` is on it. It is kept by the copy of the core that made the model,
+  not by a motty, so it names every model made in the process that loaded that copy, and a bundle
+  carries a copy of its own. Rejected: throwing on a model made during a request, which would forbid
+  picking one of several declared models by a setting.
 - **The description does not carry settings.** They are defined in code and checked by the types. A
   second copy in the description could disagree with the code.
 - **The chain is assembled once, not per request.** Hooks, routes and parts are flattened into one

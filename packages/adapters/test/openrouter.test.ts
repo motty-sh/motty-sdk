@@ -4,6 +4,13 @@ import { adapted, type Report } from '@mottyjs/core/host';
 import { mount } from '@mottyjs/serve';
 import { openrouter } from '../src/openrouter.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of [
+  'openrouter/anthropic/claude-haiku-5.5',
+  'openrouter/anthropic/claude-haiku-5-5',
+])
+  model(name);
+
 test('an effort and a mute, or a budget, go upstream in the reasoning object', async () => {
   const seen: unknown[] = [];
   using upstream = Bun.serve({

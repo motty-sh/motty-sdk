@@ -7,6 +7,20 @@ import { anthropic } from '../src/anthropic.ts';
 import { openai } from '../src/openai.ts';
 import { openrouter } from '../src/openrouter.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of [
+  'openrouter/deepseek/deepseek-chat',
+  'openrouter/mistralai/mistral-nemo',
+  'openrouter/deepseek/deepseek-v4-flash',
+  'openrouter/openai/gpt-6-luna',
+  'openrouter/anthropic/claude-haiku-5.5',
+  'openrouter/nobody/no-such-model',
+  'anthropic/claude-haiku-4-5',
+  'openrouter/google/gemini-2.5-flash-lite',
+  'openrouter/anthropic/claude-opus-5.5',
+])
+  model(name);
+
 // Real calls that cost money: the file is not a `.test.ts`, so only
 // `bun run test:live` runs it, and without a key nothing in it runs.
 const { OPENROUTER_KEY: key } = Bun.env;

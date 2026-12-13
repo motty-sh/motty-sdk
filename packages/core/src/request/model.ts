@@ -22,7 +22,7 @@ import {
   endedEarly,
   type Parsed,
 } from './answer.ts';
-import { current, mayGoUnawaited, openCall } from './context.ts';
+import { current, declare, mayGoUnawaited, openCall } from './context.ts';
 import { wired } from './output-schema.ts';
 import { close, onAbort, reader, readOut, reasonOf } from './wait.ts';
 
@@ -153,9 +153,10 @@ function usageAndCode(last: Terminal) {
 
 /**
  * Names a model of the host, as its adapter's prefix, a slash and the
- * provider's own name. It holds no key and may be made at load, while
- * `complete` works only inside a request, counts toward `limits.calls`, and
- * fails with `UnknownModel` when no adapter serves the name.
+ * provider's own name. Made at load, it declares the model, and `complete`
+ * fails with `UndeclaredModel` on a name no model made at load declares. It
+ * works only inside a request, counts toward `limits.calls`, and fails with
+ * `UnknownModel` when no adapter serves the name.
  *
  * @example
  * ```ts
@@ -164,6 +165,7 @@ function usageAndCode(last: Terminal) {
  * ```
  */
 export function model(name: string): NamedModel {
+  declare(name);
   const made = callable(
     (prompt, signal) =>
       new Promise<EventStream>((resolve, reject) => {

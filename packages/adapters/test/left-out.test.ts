@@ -22,6 +22,9 @@ import { openrouter } from '../src/openrouter.ts';
 import { together } from '../src/together.ts';
 import { zai } from '../src/zai.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of ['openai/gpt-5']) model(name);
+
 test('a seed and a reasoning budget the Responses API has no field for reach the report from a Chat Completions caller', async () => {
   const seen: unknown[] = [];
   using upstream = Bun.serve({
@@ -138,9 +141,10 @@ function relaying(
   });
   const reports: Report[] = [];
   let authored: Options = {};
+  const named = model(wanted);
   const served = mount(
     motty({ name: 'relay' }).handle(({ prompt }) =>
-      model(wanted).complete({
+      named.complete({
         ...prompt,
         options: { ...prompt.options, ...authored },
       }),
@@ -629,10 +633,9 @@ test('a Responses caller who says seed or a prediction fails on an upstream of C
     wanted: string,
     said: object,
   ) => {
+    const named = model(wanted);
     const served = mount(
-      motty({ name: 'relay' }).handle(({ prompt }) =>
-        model(wanted).complete(prompt),
-      ),
+      motty({ name: 'relay' }).handle(({ prompt }) => named.complete(prompt)),
       () => ({ models: [connected] }),
     );
     const answer = await served.fetch(

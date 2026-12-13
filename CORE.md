@@ -38,7 +38,7 @@ Each layer imports only from the layers above it in this table.
 | Data | `errors` | The base class, `define`, the known classes, facts for the host and for the caller, the stop's error | Where an error lands |
 | Data | `event` | The stream event union, usage, finish reason | Buffering |
 | Contract | `contract` | The mark, the version, what the host supplies, the description, the built chain a host may check, the record, the longest delay a timer takes | Running anything |
-| Request | `context` | The async context, the two phases' signals, `calls`, `limits`, opening and counting a call, what the host supplied | What runs in a phase, its time limit |
+| Request | `context` | The async context, the two phases' signals, `calls`, `limits`, the declared models, opening and counting a call, what the host supplied | What runs in a phase, its time limit |
 | Request | `wait` | Every wait on code the core does not control, the core's own signals and how one follows another, running a step under a signal, the timer every time limit of a bundle uses | Which signal is in force, the stop's error |
 | Request | `structured-output` | Telling a Standard Schema, parsing and validating JSON | Buffering |
 | Request | `replay` | One reader's pass over an answer's buffer, left when that reader's signal fires | Buffering |

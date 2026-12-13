@@ -1,3 +1,4 @@
+import { model } from "@mottyjs/core";
 import { decision } from "@mottyjs/decision";
 
 // Called at TypeSafe, where it reads every chunk of the request before anything is redacted
@@ -24,3 +25,6 @@ export const answerers = [
   "openai/gpt-6.2-sol",
   "openai/gpt-6.2-astra",
 ] as const;
+
+// Made at load, so the motty declares each model its settings may choose
+for (const id of [...detectors, ...answerers]) model(id);

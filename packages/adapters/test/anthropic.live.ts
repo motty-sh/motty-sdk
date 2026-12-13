@@ -4,6 +4,16 @@ import type { Report } from '@mottyjs/core/host';
 import { mount } from '@mottyjs/serve';
 import { anthropic } from '../src/anthropic.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of [
+  'anthropic/claude-haiku-5-5',
+  'anthropic/claude-sonnet-5-5',
+  'anthropic/claude-haiku-4-5-20251001',
+  'anthropic/no-such-model-xyz',
+  'anthropic/claude-opus-4-5',
+])
+  model(name);
+
 // Real calls that cost money: the file is not a `.test.ts`, so only
 // `bun run test:live` runs it, and without a key nothing in it runs.
 const { ANTHROPIC_KEY: key } = Bun.env;
@@ -170,10 +180,9 @@ describe.skipIf(key === undefined || key === '')('against Anthropic', () => {
     'an order not to reason from a Chat Completions caller is answered by %s, and the record says it went as low effort',
     async (name) => {
       const reports: Report[] = [];
+      const named = model(`anthropic/${name}`);
       const served = mount(
-        motty({ name: 'relay' }).handle(({ prompt }) =>
-          model(`anthropic/${name}`).complete(prompt),
-        ),
+        motty({ name: 'relay' }).handle(({ prompt }) => named.complete(prompt)),
         () => ({
           models: [anthropic({ key })],
           report: (report) => reports.push(report),

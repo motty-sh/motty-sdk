@@ -3,6 +3,9 @@ import { model, motty } from '@mottyjs/core';
 import { run } from '@mottyjs/test';
 import { fireworks } from '../src/fireworks.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of ['fireworks/accounts/fireworks/models/glm-5p2']) model(name);
+
 // Real calls that cost money: the file is not a `.test.ts`, so it runs only
 // when named, and without a key nothing in it runs.
 const { FIREWORKS_KEY: key } = Bun.env;

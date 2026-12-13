@@ -8,7 +8,13 @@ import {
   UpstreamRefused,
 } from '@mottyjs/core';
 import { adapted, toFacts } from '@mottyjs/core/host';
-import { choice, decision, noul, score } from '@mottyjs/decision';
+import {
+  choice,
+  type DecisionModel,
+  decision,
+  noul,
+  score,
+} from '@mottyjs/decision';
 import { run } from '@mottyjs/test';
 import { typesafe } from '../src/typesafe.ts';
 
@@ -29,8 +35,8 @@ function laya(body: { [control: string]: number } = {}) {
   return typesafe({ address, prefix: 'laya', timeout, body });
 }
 
-function decided(name: string, state: string) {
-  return decision(name).decide(state, {
+function decided(made: DecisionModel, state: string) {
+  return made.decide(state, {
     department: choice({
       instructions: 'Which department should handle this?',
       criteria: {
@@ -50,10 +56,11 @@ function decided(name: string, state: string) {
 // One ticket goes through a motty that answers with the department, and
 // what the motty was told is kept as the plugin typed it.
 async function sorted(name: string, adapter: ReturnType<typeof typesafe>) {
+  const made = decision(name);
   const told: Awaited<ReturnType<typeof decided>>[] = [];
   const { answer: reply, calls } = await run(
     motty({ name: 'triage' }).handle(async ({ request }) => {
-      const answers = await decided(name, request.messages.at(-1)?.text ?? '');
+      const answers = await decided(made, request.messages.at(-1)?.text ?? '');
       told.push(answers);
       return answer(answers.department.choice);
     }),

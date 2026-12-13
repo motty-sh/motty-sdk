@@ -11,6 +11,7 @@ import {
   LimitReached,
   MottyError,
   TimedOut,
+  UndeclaredModel,
   UpstreamFailed,
 } from '../../src/data/errors.ts';
 import type { Chunk, StreamEvent } from '../../src/data/event.ts';
@@ -20,6 +21,9 @@ import { current } from '../../src/request/context.ts';
 import { model } from '../../src/request/model.ts';
 import { think } from '../../src/request/think.ts';
 import { stubHost } from '../stub-host.ts';
+
+// Made at load, as a motty declares each model its requests call
+for (const name of ['acme/small', 'acme/slow']) model(name);
 
 function ask(headers = new Headers()): ChatRequest {
   return {
@@ -97,7 +101,51 @@ test('the contract carries the version and the description', () => {
   );
 
   expect(version).toBe(2);
-  expect(description).toEqual({ sdk, name: 'coder', plugins: ['tenant'] });
+  expect({ ...description }).toEqual({
+    sdk,
+    name: 'coder',
+    plugins: ['tenant'],
+    models: expect.any(Array),
+  });
+});
+
+test('the description declares each model made outside a request once, sorted, one made after the motty too', async () => {
+  model('declared/zeta');
+  model('declared/alpha');
+  model('declared/alpha');
+  const served = motty({ name: 'coder' }).handle(() => answer('Hi'));
+  model('declared/late');
+  await told(served);
+
+  const { models } = contractOf(served).description;
+
+  expect(models).toEqual([...new Set(models)].sort());
+  expect(models).toEqual(
+    expect.arrayContaining([
+      'declared/alpha',
+      'declared/late',
+      'declared/zeta',
+    ]),
+  );
+});
+
+test('a model made inside a request is not declared, so its call fails with UndeclaredModel', async () => {
+  let failure: unknown;
+  const served = motty({ name: 'coder' }).handle(async ({ prompt }) => {
+    try {
+      return await model('declared/inside').complete(prompt);
+    } catch (thrown) {
+      failure = thrown;
+      return answer('Refused');
+    }
+  });
+
+  await told(served, stubHost({ 'declared/inside': says('Hi') }));
+
+  expect(failure).toBeInstanceOf(UndeclaredModel);
+  expect(contractOf(served).description.models).not.toContain(
+    'declared/inside',
+  );
 });
 
 test('a derived value is on the context of every hook after it', async () => {

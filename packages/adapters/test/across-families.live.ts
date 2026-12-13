@@ -7,6 +7,14 @@ import { openrouterCuts } from '../src/cuts.ts';
 import { openai } from '../src/openai.ts';
 import { openrouter } from '../src/openrouter.ts';
 
+// Made at load, as a motty declares each model its requests call
+for (const name of [
+  'anthropic/claude-haiku-5-5',
+  'openai/gpt-6-luna',
+  'openai-chat/gpt-6-luna',
+])
+  model(name);
+
 // Real calls that cost money: the file is not a `.test.ts`, so only
 // `bun run test:live` runs it, and without both keys nothing in it runs.
 const { ANTHROPIC_KEY: anthropicKey, OPENAI_KEY: openaiKey } = Bun.env;

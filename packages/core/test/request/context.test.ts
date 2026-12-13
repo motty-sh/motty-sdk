@@ -7,6 +7,7 @@ import {
   LimitReached,
   MottyError,
   TimedOut,
+  UndeclaredModel,
   UpstreamFailed,
 } from '../../src/data/errors.ts';
 import { answer } from '../../src/request/answer.ts';
@@ -15,6 +16,7 @@ import {
   beginAfterResponse,
   counted,
   current,
+  declare,
   endPhase,
   enter,
   hosted,
@@ -23,6 +25,17 @@ import {
   running,
 } from '../../src/request/context.ts';
 import { stubHost } from '../stub-host.ts';
+
+// Made at load, as a motty declares each model its requests call
+for (const name of [
+  'typesafe/jev',
+  'acme/small',
+  'acme/large',
+  'jev/never',
+  'acme/slow',
+  'acme/fast',
+])
+  declare(name);
 
 test('outside a request there is no current state', () => {
   expect(() => current()).toThrow('outside a request');
@@ -595,6 +608,19 @@ test('a phase with no call open ends without a timer or a turn of the event loop
   timers.mockRestore();
 
   expect(set).toBe(0);
+});
+
+test('a counted call to a model nobody declared fails with UndeclaredModel and calls nothing', async () => {
+  let called = false;
+  await enter(stubHost(), async () => {
+    await expect(
+      counted('acme/undeclared', async () => {
+        called = true;
+      }),
+    ).rejects.toBeInstanceOf(UndeclaredModel);
+  });
+
+  expect(called).toBe(false);
 });
 
 test('detaching gives the request a new signal, which the stop signal of the host does not fire', () => {

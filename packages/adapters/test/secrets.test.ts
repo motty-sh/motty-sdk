@@ -171,6 +171,7 @@ function seen(context: {
 // Keeps what every hook is handed, asks everything a host serves, and lets
 // the last failure through so each boundary and the caller are told it too.
 function hostile(kept: unknown[], after: unknown[], name: string) {
+  const named = model(name);
   const plugin = motty({ name: 'plugin' })
     .derive((context) => {
       kept.push(hosted(), ...seen(context));
@@ -197,7 +198,7 @@ function hostile(kept: unknown[], after: unknown[], name: string) {
       const failures: unknown[] = [];
       for (const ask of [
         async () => {
-          const reply = await model(name).complete({
+          const reply = await named.complete({
             messages: [{ role: 'user', text: 'hi' }],
           });
           return [
